@@ -1,0 +1,285 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The Unique-Threshold Conjecture Raised by Alfaro--Hamel--Roques (2024) Fails in General: Scaling Up an Invading Set Can Cause Extinction},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\|#1\|_\infty}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Dilating the initial set in bistable equations]{The Unique-Threshold Conjecture Raised by Alfaro--Hamel--Roques (2024) Fails in General: Scaling Up an Invading Set Can Cause Extinction}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35K57; Secondary 35B40, 92D25}
+\keywords{bistable reaction-diffusion equation, threshold, extinction, invasion, fragmentation, homogenization}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25770016}{December 29, 2026, 22:05 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/BXLVV.JRKZH}{mathpreprints.org/BXLVV.JRKZH}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Start a bistable reaction--diffusion equation $u_t=\Delta u+f(u)$ in $\mathbb R^N$, with $\int_0^1f>0$, from the indicator
+function of a bounded set $E$ of positive measure. Small dilations $\mu E$ of the set lead to extinction and large
+ones to invasion. Alfaro, Hamel and Roques wrote that it is tempting to conjecture that exactly
+one dilation separates the two, as for star-shaped sets, and left the question open. We show that
+this fails in every dimension, under an explicit condition on $f$. There are a finite union $E$ of
+boxes and $\mu_1<\mu_2$ such that $\mu_1E$ leads to invasion and the larger copy $\mu_2E$ to
+extinction, so at least three dilations of $E$ are threshold cases. The condition holds whenever
+$f$ is strictly concave near its unstable zero $\theta$, and also for the cubic
+$f(s)=s(1-s)(s-\theta)$ with $\frac{265}{608}<\theta<\frac12$. The reason is that in the larger copy
+the reaction has time to act before diffusion has evened out the pattern, and this can push the
+mean density below $\theta$.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/BXLVV.JRKZH}{mathpreprints.org/BXLVV.JRKZH} and \href{https://github.com/david44hello/paper_dilation_extinction/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-29, 22:05 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25770016}{doi:10.5281/zenodo.25770016} (latest \href{https://doi.org/10.5281/zenodo.25770015}{25770015}) \textperiodcentered{} \href{https://github.com/david44hello/paper_dilation_extinction/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_dilation_extinction/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+Consider
+\begin{equation}\label{rd}
+ u_t=\Delta u+f(u),\quad t>0,\ x\in\R^N,\qquad u(0,\cdot)=1_E,
+\end{equation}
+where $E\subset\R^N$ is bounded and measurable with positive measure, and $f\in C^1([0,1])$
+is bistable with positive mass, that is, for some $\theta\in(0,1)$
+\begin{equation}\label{f}
+\begin{gathered}
+ f(0)=f(\theta)=f(1)=0,\quad f<0\text{ on }(0,\theta),\quad f>0\text{ on }(\theta,1),\\
+ f'(0)<0,\quad f'(1)<0,\quad f'(\theta)>0,\quad \int_0^1f>0 .
+\end{gathered}
+\end{equation}
+One may think of $u$ as the density of a population that declines where $u<\theta$, grows where
+$u>\theta$, and at first fills the set $E$.
+We say that $E$ leads to \emph{extinction} if $u(t,\cdot)\to0$ uniformly and to
+\emph{invasion} if $u(t,\cdot)\to1$ locally uniformly, as $t\to\infty$. If neither happens we call $E$ a
+\emph{threshold set}.
+
+If a set is enlarged by adding points, the outcome can only improve, by the comparison principle.
+What happens if the whole set is enlarged by a dilation $E\mapsto\mu E=\{\mu x:x\in E\}$?
+This paper builds on the work of Alfaro, Hamel and Roques. They proved \cite[Proposition 3.2]{AHR}
+that small $\mu$ lead to extinction and large $\mu$ to
+invasion, that both sets of $\mu$ are open, and that a threshold value of $\mu$ exists. This
+value is unique if $E$ is star-shaped, as they deduce from a theorem of Pol\'a\v cik \cite{P}. They write that it is tempting to
+conjecture uniqueness for all $E$, and that this ``is however still open in the general case of
+sets $E$ that are not star-shaped'' \cite[p.~10]{AHR}. We show that uniqueness fails in general: a
+set can lead to invasion while a larger copy of it leads to extinction.
+
+To state the condition on $f$, for a measurable $1$-periodic function $g:\R\to[0,1]$ let $h(s,\cdot)$ be the
+solution of the heat equation $h_s=h_{xx}$ with $h(0,\cdot)=g$, let $\avg\cdot$ be the mean over a period, and
+let
+\begin{equation}\label{Phi}
+ \Phi(g)=\int_0^\infty\avg{f(h(s,\cdot))}\,ds\qquad\text{if }\avg g=\theta .
+\end{equation}
+The integral converges, since $f(\theta)=0$ and $h(s,\cdot)-\theta$ decays exponentially. A \emph{box} is a
+product of $N$ bounded intervals.
+
+\begin{theorem}\label{main}
+Let $f\in C^1([0,1])$ satisfy \eqref{f}, and suppose that $\Phi(g)<0$ for some measurable $1$-periodic
+$g:\R\to[0,1]$ with mean $\theta$. Then for every $N\ge1$ there are a finite union $E$ of
+boxes in $\R^N$ and $0<\mu_1<\mu_2$ such that $\mu_1E$ leads to invasion and $\mu_2E$ to
+extinction. In particular $\mu E$ is a threshold set for at least three values of $\mu$.
+\end{theorem}
+
+\begin{corollary}\label{cor}
+Let $f\in C^1([0,1])$ satisfy \eqref{f}. The conclusion of Theorem~\ref{main} holds in each of the following cases.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $f(s)<f'(\theta)(s-\theta)$ for all $s\ne\theta$ close to $\theta$, for example if
+$f$ is twice differentiable at $\theta$ and $f''(\theta)<0$.
+\item $f(s)=s(1-s)(s-\theta)$ with $\frac{265}{608}<\theta<\frac12$.
+\end{enumerate}
+\end{corollary}
+
+The condition in part (1) excludes the cubic, for which $f''(\theta)=2-4\theta>0$. This is why
+part (2) needs a function $g$ whose amplitude is not small compared with $1-2\theta$. The number $265/608\approx0.436$ comes from one
+explicit $g$ and is not claimed to be sharp. For the cubic with $\theta\le265/608$ we do not know whether the threshold
+is unique for every $E$.
+
+\paragraph{Related results.} In \cite[Section 3]{AHR} the shape of the initial set changes while its
+measure is fixed. Highly fragmented sets lead to extinction \cite[Proposition 3.3]{AHR}, even when a ball of the same
+measure leads to invasion. But there are also two sets of equal measure of which the more fragmented one leads to invasion and the
+other to extinction \cite[Theorem 3.6]{AHR}, so fragmentation can act in both directions. One of the two proofs
+of that theorem replaces a finely fragmented set by its local density, as we do below.
+On the real line, for certain reactions $f$ defined on $[0,\infty)$ and for initial data $\alpha1_E$ with a large
+amplitude $\alpha$ (larger than one in the proof), fragmentation at fixed measure can also turn extinction into propagation
+\cite[Theorem 1.6]{ADHR}. Nadin \cite[Proposition 1.5]{N}
+derives a formula for the derivative of the critical length of two equal intervals with respect to half the
+gap between them. Here the shape is fixed and only the scale changes. The new ingredient is the sign of
+the correction of order $P^2$ to the mean, for a pattern of small period $P$.
+
+\section{Idea of the proof}
+Let $E$ be a long row of small pieces that repeat with period $P$, and let them fill the share $\theta+\eps$ of each period,
+slightly more than $\theta$. Diffusion evens out this pattern in a time of order $P^2$. In the meantime the reaction acts on
+a solution that is still uneven, and it changes the mean by about $P^2\Phi$, where $\Phi$ is the
+number \eqref{Phi} for a nearby pattern that fills exactly the share $\theta$. So the solution continues from the nearly constant value
+\[
+ \theta+\eps+P^2\Phi .
+\]
+Let $\Phi<0$. If the period is so large that $P^2|\Phi|>\eps$, this value is below $\theta$, and the
+population dies out. If the same set is scaled down to a much smaller period, the correction is negligible against
+$\eps$, the value stays above $\theta$, and the population invades, provided that the row is still
+long enough at the smaller scale. This gives $\mu_1$ and $\mu_2$. If the pieces are very
+large, each of them invades alone, and if the whole row is very small, it dies out. So the outcome changes at
+least three times as the set grows.
+
+It remains to find a pattern with $\Phi<0$. Finely cut intervals imitate every periodic function $g$ with values in $[0,1]$, so it is enough
+to find such a $g$. The sign of $\Phi(g)$ is decided by the difference between $f$ and its tangent at $\theta$, because the linear part has mean zero along
+the heat flow. If $f$ lies strictly below the tangent near $\theta$, except at $\theta$ itself, every nonconstant $g$ of small amplitude and mean $\theta$ gives $\Phi(g)<0$. For the cubic
+this difference is $(1-2\theta)v^2-v^3$ with $v=s-\theta$. There we need a function $g$ with high narrow peaks and shallow wide valleys, for which
+the term $-v^3$ wins.
+
+\section{Periodic data with a small period}
+Let $L$ bound $|f|$ and $|f'|$ on $[0,1]$. Let $g:\R\to[0,1]$ be measurable and $1$-periodic, let $h$ be its heat flow, that is, the solution of $h_s=h_{xx}$ with $h(0,\cdot)=g$, and
+let $u$ solve $u_t=u_{xx}+f(u)$ with $u(0,x)=g(x/P)$. Put $U(s,\xi)=u(P^2s,P\xi)$ and
+$m(s)=\avg{U(s,\cdot)}$, so
+\begin{equation}\label{U}
+ U_s=U_{\xi\xi}+P^2f(U),\qquad m'=P^2\avg{f(U)},\qquad U(0,\cdot)=g .
+\end{equation}
+
+\begin{lemma}\label{small}
+There are $C,P_0>0$ depending only on $f$ such that for $0<P\le P_0$ and $s\ge0$
+\[
+ \norm{U(s,\cdot)-m(s)}\le Ce^{-s},\qquad
+ \Big|m(s)-\avg g-P^2\int_0^s\avg{f(h(\sigma,\cdot))}\,d\sigma\Big|\le CP^4s^2 .
+\]
+\end{lemma}
+\begin{proof}
+On periodic functions with mean zero the heat semigroup has norm at most $C_0e^{-4\pi^2s}$ in
+$L^\infty$. The function $V=U-m$ has mean zero and $V_s=V_{\xi\xi}+P^2(f(U)-\avg{f(U)})$,
+where $\norm{f(U)-\avg{f(U)}}\le2\norm{f(U)-f(m)}\le2L\norm V$. Gronwall's inequality gives
+$\norm{V(s,\cdot)}\le C_0e^{-(4\pi^2-2C_0LP^2)s}$, and hence the first bound for small $P$. Duhamel's formula gives $\norm{U-h}\le P^2Ls$, hence
+$|\avg{f(U)}-\avg{f(h)}|\le P^2L^2s$. Integrate $m'$.
+\end{proof}
+
+\section{Proof of Theorem \ref{main}}
+\emph{Step 1. A pattern of intervals.} For $k\ge1$ let $E_k$ be the $1$-periodic set
+whose part in $[\frac ik,\frac{i+1}k)$ is the interval
+$[\frac ik,\frac ik+\int_{i/k}^{(i+1)/k}g)$, $0\le i<k$. Its density, that is, the share of a period that it fills, is $\theta$, and
+$1_{E_k}\to g$ weakly-$*$ in $L^\infty$. So the heat flows converge uniformly in $x$ for every
+$s>0$. As $|\avg{f(h)}|\le L\norm{h-\theta}\le Ce^{-s}$ for all these flows, $\Phi(1_{E_k})\to\Phi(g)$. We fix
+$k$ with $\Phi(1_{E_k})<0$, write $A_0=E_k$ and $\Phi(1_{A_0})=-\kappa$. For small $\eps>0$ let
+$A_\eps\supset A_0$ be a $1$-periodic set of density $\theta+\eps$, made of finitely many
+intervals per period.
+
+\emph{Step 2. Extinction for a small period $P$.} Let $h_\eps$ be the heat flow of
+$1_{A_\eps}$. As $h_\eps\ge h_0$ and $\avg{h_\eps-h_0}=\eps$, we have
+$|\avg{f(h_\eps)}-\avg{f(h_0)}|\le L\eps$. Choose
+\[
+ S=4\log\tfrac1P,\qquad \eps=\tfrac12\kappa P^2 .
+\]
+By Step 1 and Lemma~\ref{small}, for the solution with data $1_{PA_\eps}$ on $\R$,
+\[
+ \sup U(S,\cdot)\le\theta+\eps-\kappa P^2+P^2\big(Ce^{-S}+L\eps S\big)+CP^4S^2+Ce^{-S}
+ \le\theta-\tfrac14\kappa P^2
+\]
+if $P$ is small. Indeed $C$ does not depend on $\eps$, and $e^{-S}=P^4$ and $P^2S^2\to0$ as $P\to0$, so all error terms are small compared with $P^2$.
+Fix such a $P$, and with it $\eps$. After the time $t=P^2S$ the solution is below the
+solution of $y'=f(y)$ that starts at $\theta-\frac14\kappa P^2$. So it converges to zero
+uniformly.
+
+\emph{Step 3. Invasion for a much smaller period $P_1$.} Keep $A_\eps$ and let
+$P_1<P$, $S_1=4\log\frac1{P_1}$. As $|m'|\le P_1^2L$, Lemma~\ref{small} gives for the
+solution $u^\infty$ with data $1_{P_1A_\eps}$
+\[
+ \inf U(S_1,\cdot)\ge\theta+\eps-P_1^2LS_1-Ce^{-S_1}\ge\theta+\tfrac12\eps
+\]
+if $P_1$ is small. By comparison with $y'=f(y)$ from the time $P_1^2S_1$ on, the solution $u^\infty$ converges to one
+uniformly on $\R$.
+
+\emph{Step 4. Bounded sets.} The numbers $P$, $\eps$ and $P_1$ are now fixed. For $n\ge1$ let
+$E^{(n)}=\big(A_\eps\cap(-n,n)\big)\times(-n,n)^{N-1}$, a finite union of boxes. The
+solution with data $1_{PE^{(n)}}$ is at most the solution with data $1_{PA_\eps}(x_1)$. By
+Step 2 it converges to zero uniformly, for every $n$.
+
+Choose $\alpha\in(\theta,1)$ with $\int_0^\alpha f>0$, which is possible by \eqref{f}. There is $R$ such that data that are at least $\alpha$ on a ball
+of radius $R$ lead to invasion \cite{AW}, see also \cite[(1.6)]{AHR}. By Step 3 there is a time $T$
+with $u^\infty(T,\cdot)\ge\frac{1+\alpha}2$. Let $u^n$ be the solution with data
+$1_{P_1E^{(n)}}$, and regard $u^\infty$ as a function of $x_1$. Then $d=u^\infty-u^n\ge0$
+satisfies $d_t\le\Delta d+Ld$, so $d(T,\cdot)\le e^{LT}e^{T\Delta}d(0,\cdot)$. As $d(0,\cdot)$
+vanishes on $(-P_1n,P_1n)^N$, this tends to zero uniformly on the ball of radius $R$ as
+$n\to\infty$. So $u^n(T,\cdot)\ge\alpha$ on this ball for large $n$, and $P_1E^{(n)}$ leads
+to invasion. Take $E=E^{(n)}$ for one such $n$, $\mu_1=P_1$ and $\mu_2=P$.
+
+\emph{Step 5. Three thresholds.} By \cite[Proposition 3.2]{AHR} the sets of $\mu$ with
+extinction and with invasion are open, the first contains all small $\mu$ and the second all
+large $\mu$. As they are open, invasion also occurs for some $\mu$ on both sides of $\mu_1$, and extinction for some $\mu$ on both sides of $\mu_2$. So each of the intervals $(0,\mu_1)$,
+$(\mu_1,\mu_2)$ and $(\mu_2,\infty)$ meets both sets. The two sets are disjoint, and an interval is not the union of two disjoint nonempty open subsets.
+So there is a value of $\mu$ in neither set in each of the three intervals. \qed
+
+\section{Proof of Corollary \ref{cor}}
+Let $F(s)=f(s)-f'(\theta)(s-\theta)$. Since $h(s,\cdot)$ has mean $\theta$,
+\[
+ \Phi(g)=\int_0^\infty\avg{F(h(s,\cdot))}\,ds .
+\]
+(1) Take $g=\theta+\eta\cos2\pi x$ with small $\eta>0$. The values of $h$ lie in
+$[\theta-\eta,\theta+\eta]$, where $F\le0$ with equality only at $\theta$. So $\Phi(g)<0$.
+
+(2) Here $F(\theta+v)=(1-2\theta)v^2-v^3$. Put $a=\frac{1-\theta}3$, $y=2\pi x$ and
+\[
+ g=\theta+a(\cos y+\cos2y+\cos3y).
+\]
+Then $g\le\theta+3a=1$. Since $\cos y+\cos2y\ge-\frac98$, we have $g\ge\theta-\frac{17}8a$, which is nonnegative for
+$\theta\ge\frac{17}{41}$, and $\frac{17}{41}<\frac{265}{608}$. With $\tau=4\pi^2s$ we have
+$h-\theta=a(e^{-\tau}\cos y+e^{-4\tau}\cos2y+e^{-9\tau}\cos3y)$. In the mean of the cube only the products
+$\cos^2y\cos2y$ and $\cos y\cos2y\cos3y$ contribute. Both have mean $\frac14$, and they occur three and six times. So
+\[
+ \avg{(h-\theta)^2}=\frac{a^2}2\big(e^{-2\tau}+e^{-8\tau}+e^{-18\tau}\big),\qquad
+ \avg{(h-\theta)^3}=a^3\Big(\frac34e^{-6\tau}+\frac32e^{-14\tau}\Big).
+\]
+Integrating in $\tau$ we get
+\[
+ 4\pi^2\,\Phi(g)=\frac{49a^2}{144}(1-2\theta)-\frac{13a^3}{56}
+ =\frac{a^2}{1008}\,(265-608\,\theta),
+\]
+which is negative for $\theta>\frac{265}{608}$. \qed
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{ADHR} M.~Alfaro, Y.~Du, F.~Hamel and L.~Roques, \emph{Thresholds, fragmentation and
+symmetrization in parabolic equations},
+\href{https://arxiv.org/abs/2607.04807v1}{arXiv:2607.04807v1} (2026).
+\bibitem{AHR} M.~Alfaro, F.~Hamel and L.~Roques, \emph{Propagation or extinction in bistable
+equations: the non-monotone role of initial fragmentation}, Discrete Contin. Dyn. Syst. Ser. S \textbf{17} (2024), no.~4, 1460--1484. Page and theorem numbers refer to the version
+\href{https://arxiv.org/abs/2304.00828v2}{arXiv:2304.00828v2}
+\bibitem{AW} D.~G.~Aronson and H.~F.~Weinberger, \emph{Multidimensional nonlinear diffusion
+arising in population genetics}, Adv. Math. \textbf{30} (1978), 33--76.
+\bibitem{N} G.~Nadin, \emph{On the instability of threshold solutions of reaction-diffusion
+equations, and applications to optimization problems}, SIAM J. Math. Anal. \textbf{58} (2026), no.~3, 2613--2634. Theorem numbers refer to the version
+\href{https://arxiv.org/abs/2311.07154v1}{arXiv:2311.07154v1}
+\bibitem{P} P.~Pol\'a\v cik, \emph{Threshold solutions and sharp transitions for nonautonomous
+parabolic equations on $\R^N$}, Arch. Ration. Mech. Anal. \textbf{199} (2011), 69--97.
+\end{thebibliography}
+
+\end{document}
