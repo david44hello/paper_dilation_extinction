@@ -1,0 +1,24 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "Dilation.dilation_reversal",
+    "Dilation.measurable_reversal",
+    "Dilation.correction_integrable",
+    "Dilation.tangent_reversal",
+    "Dilation.concave_reversal",
+    "Dilation.cubic_reversal",
+    "Dilation.cubic_bistable",
+    "Dilation.cubic_value",
+    "Dilation.cubic_pattern",
+    "Dilation.small_period",
+    "Dilation.physical_period",
+    "Dilation.strict_concavity_reversal"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
